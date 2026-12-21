@@ -887,13 +887,16 @@ class KillerSourceUDPProtocol(asyncio.DatagramProtocol):
             sess.world = None
             world = None
         num_classes = len(world.schema.server_classes) if world else 1
+      
+        sky_name = getattr(world, "sky_name", None) or "sky_day01_01"
+        cvar_list = list(MOVEMENT_CVARS) + [("sv_skyname", sky_name)]
 
         msgs = []
         # 0. Replicated movement cvars (keeps client prediction in sync with server physics)
         cv = BitWriter()
         cv.write_ubitlong(NET_SETCONVAR, NETMSG_TYPE_BITS)
-        cv.write_byte(len(MOVEMENT_CVARS))
-        for k, v in MOVEMENT_CVARS:
+        cv.write_byte(len(cvar_list))
+        for k, v in cvar_list:
             cv.write_string(k)
             cv.write_string(v)
         msgs.append(cv)
@@ -905,7 +908,7 @@ class KillerSourceUDPProtocol(asyncio.DatagramProtocol):
             si,
             map_name=map_name,
             game_dir="",
-            sky_name="sky_urb01",
+            sky_name=sky_name,
             host_name="KillerSource Local",
             player_slot=0,
             max_clients=16,
